@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Love Letter — Anniversary</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .letter-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      width: 100%;
+      max-width: 680px;
+      padding: 2.5rem 1rem 3rem;
+    }
+
+    .letter-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      animation: slideUp 0.9s ease forwards;
+      opacity: 0;
+    }
+
+    /* Parchment envelope reveal */
+    .envelope-wrap {
+      animation: slideUp 0.9s ease 0.2s forwards;
+      opacity: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .envelope-icon {
+      font-size: 3rem;
+      filter: drop-shadow(0 4px 14px rgba(212,168,83,0.45));
+      animation: floatBounce 5s ease-in-out 1s infinite;
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    /* The Letter Card */
+    .letter-card {
+      background: linear-gradient(160deg, #FDF6EC 0%, #FFF8F0 60%, #F9EFE0 100%);
+      border: 1px solid rgba(212,168,83,0.45);
+      border-radius: 16px;
+      padding: clamp(1.6rem, 5vw, 2.8rem) clamp(1.4rem, 5vw, 2.6rem);
+      width: 100%;
+      max-width: 620px;
+      box-shadow:
+        0 0 0 1px rgba(212,168,83,0.15),
+        0 8px 40px rgba(80,10,30,0.35),
+        0 2px 12px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+      animation: letterReveal 1s ease 0.4s forwards;
+      opacity: 0;
+      transform-origin: center top;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle paper texture lines */
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        rgba(212,168,83,0.07) 27px,
+        rgba(212,168,83,0.07) 28px
+      );
+      pointer-events: none;
+      border-radius: 16px;
+    }
+
+    /* Wax seal decoration */
+    .letter-card::after {
+      content: '❤';
+      position: absolute;
+      top: -1px;
+      right: 1.6rem;
+      font-size: 1.6rem;
+      color: rgba(139,26,74,0.18);
+      pointer-events: none;
+    }
+
+    @keyframes letterReveal {
+      from { opacity: 0; transform: scaleY(0.94) translateY(18px); }
+      to   { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+
+    .letter-salutation {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      color: #8B1A4A;
+      margin-bottom: 1.2rem;
+      line-height: 1.2;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-body {
+      font-family: var(--font-body);
+      font-size: clamp(0.9rem, 2.3vw, 1.05rem);
+      font-weight: 300;
+      color: #3a1520;
+      line-height: 2;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-body p {
+      margin-bottom: 1.1em;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(139,26,74,0.3), transparent);
+      margin: 1.4rem auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-signoff {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      color: #8B1A4A;
+      margin-top: 0.4rem;
+      line-height: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      color: #8B1A4A;
+      display: block;
+      margin-top: 0.1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .back-wrap {
+      animation: slideUp 0.9s ease 1s forwards;
+      opacity: 0;
+    }
+
+    /* Corner rose decoration */
+    .corner-rose {
+      position: absolute;
+      font-size: 1.1rem;
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .corner-rose.tl { top: 0.7rem; left: 0.9rem; transform: rotate(-20deg); }
+    .corner-rose.br { bottom: 0.7rem; right: 0.9rem; transform: rotate(20deg); }
+    .corner-rose.tr { top: 0.7rem; right: 3.5rem; transform: rotate(15deg); font-size: 0.85rem; }
+    .corner-rose.bl { bottom: 0.7rem; left: 0.9rem; transform: rotate(-15deg); font-size: 0.85rem; }
+
+    @media (max-width: 500px) {
+      .letter-card {
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg-sub"></div>
+  <div id="hearts-canvas"></div>
+
+  <main class="page-content">
+    <div class="letter-content">
+
+      <div class="letter-top">
+        <h1 class="heading-romantic">My Love Letter</h1>
+        <p class="subheading-romantic">Words from the heart</p>
+      </div>
+
+      <div class="envelope-wrap">
+        <div class="envelope-icon">💌</div>
+      </div>
+
+      <!-- The Letter -->
+      <div class="letter-card">
+        <span class="corner-rose tl">🌹</span>
+        <span class="corner-rose tr">✦</span>
+        <span class="corner-rose bl">✦</span>
+        <span class="corner-rose br">🌹</span>
+
+        <div class="letter-salutation">Mero baby,</div>
+
+        <div class="letter-body">
+          <p>
+  It still feels crazy to me how everything started. After you tried approaching me for so long, the moment we finally started talking, I just couldn’t stop. What began as simple conversations slowly became the best part of my day.
+</p>
+
+<p>
+  Somehow, good morning texts and goodnight calls became our daily routine so naturally that now my days feel incomplete without them. I didn’t even realize when I started falling for you — maybe it was your sweetness, the way you care about the smallest things, your beautiful eyes, or simply the comfort I feel whenever I’m with you.
+</p>
+
+<p>
+  Every moment with you became special without even trying. Going on walks together, holding your hand, our little dates, laughing over random things, spending hours together that somehow feel like minutes — those are genuinely some of the happiest moments of my life.
+</p>
+
+<p>
+  Being with you became addictive in the most beautiful way possible. No matter how much time we spend together, it never feels enough. This one year passed so fast, almost like a blink, but somehow within this short time you became such an important part of my life.
+</p>
+
+<p>
+  And honestly, when I think about my future, I want it to be with you. I want more walks, more late-night talks, more memories, more anniversaries. I want to grow with you, stay beside you through every stage of life, and continue choosing you every single day.
+</p>
+
+<p>
+  Thank you for making this past year the happiest and most beautiful chapter of my life.
+</p>
+<p> I loveeeeeeeeeeeeeeee youuuuuuuuuuuuuuu soooooooooooo muchhhhh mero baby mwahhh😘😘💋💋</p>
+        </div>
+
+        <div class="letter-divider"></div>
+
+        <div class="letter-signoff">
+          Forever yours,
+          <!-- YOUR NAME HERE -->
+          <span class="letter-name">Timro Baby ♥</span>
+        </div>
+      </div>
+
+      <div class="back-wrap">
+        <a class="back-btn" id="back-btn">← home</a>
+      </div>
+
+    </div>
+  </main>
+
+  <audio id="bg-music" loop src="../assets/music/romantic.mp3"></audio>
+  <button id="music-btn" title="Toggle music">♥</button>
+
+  <script>
+    document.getElementById('back-btn').addEventListener('click', () => {
+      localStorage.setItem('music_time', audio.currentTime);
+      document.body.classList.add('fade-out');
+      setTimeout(() => { window.location.href = 'home.html'; }, 420);
+    });
+
+    const audio = document.getElementById('bg-music');
+    const btn   = document.getElementById('music-btn');
+
+    function restoreMusic() {
+      const savedTime  = parseFloat(localStorage.getItem('music_time') || '0');
+      const wasPlaying = localStorage.getItem('music_playing') === 'true';
+      audio.currentTime = savedTime;
+      if (wasPlaying) {
+        audio.play().then(() => { btn.textContent='⏸'; btn.classList.add('playing'); }).catch(()=>{});
+      }
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play(); btn.textContent='⏸'; btn.classList.add('playing');
+        localStorage.setItem('music_playing','true');
+      } else {
+        audio.pause(); btn.textContent='♥'; btn.classList.remove('playing');
+        localStorage.setItem('music_playing','false');
+      }
+    });
+
+    setInterval(()=>{ if(!audio.paused) localStorage.setItem('music_time', audio.currentTime); }, 1000);
+    restoreMusic();
+
+    // Floating hearts
+    const canvas = document.getElementById('hearts-canvas');
+    const heartColors=['#F2AABF','#D4A853','#ff8fab','#ffb3c6'];
+    const heartChars=['♥','❤','♡','✦'];
+    function spawnHeart(){
+      const el=document.createElement('div'); el.className='heart-particle';
+      el.textContent=heartChars[Math.floor(Math.random()*heartChars.length)];
+      el.style.cssText=`left:${Math.random()*100}vw;bottom:${Math.random()*20}vh;color:${heartColors[Math.floor(Math.random()*heartColors.length)]};font-size:${10+Math.random()*13}px;animation-duration:${4+Math.random()*5}s;opacity:0;`;
+      canvas.appendChild(el); setTimeout(()=>el.remove(),9000);
+    }
+    setInterval(spawnHeart,600);
+  </script>
+</body>
+</html>

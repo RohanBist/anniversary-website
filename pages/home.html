@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home — Anniversary</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .home-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      max-width: 900px;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      justify-content: space-between;
+    }
+
+    .home-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      animation: slideUp 0.9s ease forwards;
+      opacity: 0;
+      padding-top: 2rem;
+    }
+
+    .home-bottom {
+      width: 100%;
+      padding-bottom: 2.5rem;
+    }
+
+    /* Cards row */
+    .cards-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: stretch;
+      gap: 2rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      background: rgba(20, 3, 12, 0.45);
+      border: 1px solid rgba(212, 168, 83, 0.3);
+      border-radius: 20px;
+      padding: 1.8rem 1.4rem 1.4rem;
+      width: clamp(150px, 25vw, 210px);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      backdrop-filter: blur(10px);
+      text-decoration: none;
+      color: inherit;
+      animation: slideUp 0.8s ease forwards;
+      opacity: 0;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.3s; }
+    .card:nth-child(2) { animation-delay: 0.5s; }
+    .card:nth-child(3) { animation-delay: 0.7s; }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 12px 40px rgba(139,26,74,0.5), 0 4px 16px rgba(212,168,83,0.25);
+      border-color: rgba(212,168,83,0.65);
+      background: rgba(30, 5, 18, 0.65);
+    }
+
+    .card-gif {
+      width: clamp(100px, 18vw, 140px);
+      height: clamp(100px, 18vw, 140px);
+      object-fit: contain;
+      transition: transform 0.25s;
+      border-radius: 12px;
+    }
+
+    .card:hover .card-gif {
+      transform: scale(1.06);
+    }
+
+    /* Emoji fallback */
+    .card-emoji {
+      font-size: clamp(60px, 12vw, 90px);
+      line-height: 1;
+      transition: transform 0.25s;
+      filter: drop-shadow(0 3px 12px rgba(212,168,83,0.4));
+    }
+
+    .card:hover .card-emoji {
+      transform: scale(1.08);
+    }
+
+    .card-label {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      color: var(--ivory);
+      text-align: center;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+    }
+
+    /* Decorative divider */
+    .divider {
+      width: 180px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 1.5rem auto 2rem;
+      animation: slideUp 0.8s ease 0.2s forwards;
+      opacity: 0;
+    }
+
+    @media (max-width: 600px) {
+      .cards-row {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.2rem;
+      }
+      .card {
+        width: min(88vw, 300px);
+        flex-direction: row;
+        padding: 1.2rem 1.4rem;
+        gap: 1.2rem;
+      }
+      .card-gif, .card-emoji-wrap {
+        flex-shrink: 0;
+      }
+      .card-emoji {
+        font-size: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg-sub"></div>
+  <div id="hearts-canvas"></div>
+
+  <main class="page-content" style="padding:0; justify-content:center;">
+    <div class="home-content">
+      <div class="home-top">
+        <h1 class="heading-romantic">Happy Anniversary,<br>My Love</h1>
+        <p class="subheading-romantic">One year down. A lifetime to go.</p>
+      </div>
+
+      <div class="home-bottom">
+        <div class="divider"></div>
+        <div class="cards-row">
+
+          <!-- Flowers -->
+          <div class="card" id="card-flowers">
+            <img
+              class="card-gif"
+              src="../assets/gifs/flower.gif"
+              alt="Flowers"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <div class="card-emoji" style="display:none;">🌻</div>
+            <span class="card-label">Flowers for You</span>
+          </div>
+
+          <!-- Letter -->
+          <div class="card" id="card-letter">
+            <img
+              class="card-gif"
+              src="../assets/gifs/letter.gif"
+              alt="Love Letter"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <div class="card-emoji" style="display:none;">💌</div>
+            <span class="card-label">My Love Letter</span>
+          </div>
+
+          <!-- Album -->
+          <div class="card" id="card-album">
+            <img
+              class="card-gif"
+              src="../assets/gifs/album.gif"
+              alt="Our Album"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <div class="card-emoji" style="display:none;">📷</div>
+            <span class="card-label">Our Album</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <audio id="bg-music" loop src="../assets/music/romantic.mp3"></audio>
+  <button id="music-btn" title="Toggle music">♥</button>
+
+  <script>
+    function navigateTo(url) {
+      localStorage.setItem('music_time', audio.currentTime);
+      document.body.classList.add('fade-out');
+      setTimeout(() => { window.location.href = url; }, 420);
+    }
+
+    document.getElementById('card-flowers').addEventListener('click', () => navigateTo('flower.html'));
+    document.getElementById('card-letter').addEventListener('click',  () => navigateTo('letter.html'));
+    document.getElementById('card-album').addEventListener('click',   () => navigateTo('album.html'));
+
+    // ── MUSIC ──
+    const audio = document.getElementById('bg-music');
+    const btn   = document.getElementById('music-btn');
+
+    function restoreMusic() {
+      const savedTime  = parseFloat(localStorage.getItem('music_time') || '0');
+      const wasPlaying = localStorage.getItem('music_playing') === 'true';
+      audio.currentTime = savedTime;
+      if (wasPlaying) {
+        audio.play().then(() => {
+          btn.textContent = '⏸';
+          btn.classList.add('playing');
+        }).catch(() => {});
+      }
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play();
+        btn.textContent = '⏸';
+        btn.classList.add('playing');
+        localStorage.setItem('music_playing', 'true');
+      } else {
+        audio.pause();
+        btn.textContent = '♥';
+        btn.classList.remove('playing');
+        localStorage.setItem('music_playing', 'false');
+      }
+    });
+
+    setInterval(() => {
+      if (!audio.paused) localStorage.setItem('music_time', audio.currentTime);
+    }, 1000);
+
+    restoreMusic();
+
+    // ── FLOATING HEARTS ──
+    const canvas = document.getElementById('hearts-canvas');
+    const heartColors = ['#F2AABF','#D4A853','#ff8fab','#ffb3c6'];
+    const heartChars  = ['♥','❤','♡','✦'];
+    function spawnHeart() {
+      const el = document.createElement('div');
+      el.className = 'heart-particle';
+      el.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      el.style.cssText = `left:${Math.random()*100}vw;bottom:${Math.random()*20}vh;color:${heartColors[Math.floor(Math.random()*heartColors.length)]};font-size:${10+Math.random()*13}px;animation-duration:${4+Math.random()*5}s;opacity:0;`;
+      canvas.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }
+    setInterval(spawnHeart, 600);
+  </script>
+</body>
+</html>

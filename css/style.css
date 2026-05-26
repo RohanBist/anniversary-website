@@ -1,0 +1,297 @@
+/* =============================================
+   ANNIVERSARY WEBSITE — GLOBAL STYLES
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:ital,wght@0,200;0,300;0,400;1,300;1,400&display=swap');
+
+/* === CSS VARIABLES === */
+:root {
+  --rose-deep:    #8B1A4A;
+  --blush:        #F2AABF;
+  --champagne:    #FDF0E8;
+  --ivory:        #FFF8F0;
+  --gold:         #D4A853;
+  --gold-light:   #F0CFA0;
+  --overlay:      rgba(60, 8, 25, 0.52);
+  --overlay-dark: rgba(40, 4, 18, 0.7);
+  --font-display: 'Great Vibes', cursive;
+  --font-body:    'Nunito', sans-serif;
+  --transition:   0.4s ease;
+}
+
+/* === RESET & BASE === */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #1a0010;
+  color: var(--ivory);
+  min-height: 100vh;
+  cursor: default;
+}
+
+a, button, [role="button"], .clickable {
+  cursor: pointer;
+}
+
+/* === PAGE BACKGROUND === */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  background-image: url('../assets/photos/cover.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  z-index: 0;
+  /* Add these for better mobile support */
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+.page-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* For pages in /pages/ subfolder */
+.page-bg-sub {
+  position: fixed;
+  inset: 0;
+  background-image: url('../assets/photos/cover.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  z-index: 0;
+  /* Add these for better mobile support */
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+.page-bg-sub::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* Add responsive background handling */
+@media (max-width: 768px) {
+  .page-bg,
+  .page-bg-sub {
+    background-attachment: scroll; /* Fixed attachment can cause issues on mobile */
+    background-size: contain;
+    background-position: center center;
+    background-color: #1a0010;
+  }
+}
+
+/* For very small screens */
+@media (max-width: 480px) {
+  .page-bg,
+  .page-bg-sub {
+    background-size: contain;
+    background-position: center center;
+  }
+}
+
+/* Handle landscape orientation */
+@media (max-height: 500px) and (orientation: landscape) {
+  .page-bg,
+  .page-bg-sub {
+    background-size: cover;
+    background-position: center center;
+    background-attachment: scroll;
+  }
+}
+
+/* Handle iOS Safari height issue */
+@supports (-webkit-touch-callout: none) {
+  .page-bg,
+  .page-bg-sub {
+    height: -webkit-fill-available;
+  }
+  
+  .page-bg::after,
+  .page-bg-sub::after {
+    height: -webkit-fill-available;
+  }
+}
+
+/* === PAGE WRAPPER === */
+.page-content {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* === FADE TRANSITION === */
+body {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fade-out {
+  animation: fadeOut 0.4s ease forwards !important;
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* === TYPOGRAPHY === */
+.heading-romantic {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  color: #fff;
+  text-shadow: 0 0 30px rgba(212, 168, 83, 0.6), 0 2px 8px rgba(0,0,0,0.5);
+  text-align: center;
+  line-height: 1.15;
+  animation: slideUp 1s ease forwards;
+  opacity: 0;
+}
+
+.subheading-romantic {
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 2.5vw, 1.3rem);
+  font-weight: 300;
+  color: var(--ivory);
+  text-align: center;
+  letter-spacing: 0.04em;
+  animation: slideUp 1s ease 0.5s forwards;
+  opacity: 0;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === FLOATING HEARTS PARTICLE SYSTEM === */
+#hearts-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.heart-particle {
+  position: absolute;
+  font-size: 14px;
+  animation: floatHeart linear forwards;
+  pointer-events: none;
+  user-select: none;
+  z-index: 5;
+}
+
+@keyframes floatHeart {
+  0%   { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+  15%  { opacity: 0.8; }
+  80%  { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-120px) scale(1.1) rotate(20deg); }
+}
+
+/* === MUSIC PLAYER === */
+#music-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #b8872a);
+  border: 2px solid rgba(255,255,255,0.3);
+  color: #fff;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(212,168,83,0.5), 0 2px 8px rgba(0,0,0,0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+  border: none;
+}
+
+#music-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 28px rgba(212,168,83,0.7);
+}
+
+#music-btn.playing {
+  animation: musicPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes musicPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 20px rgba(212,168,83,0.5); }
+  50%       { transform: scale(1.12); box-shadow: 0 6px 32px rgba(212,168,83,0.85); }
+}
+
+/* === BACK BUTTON === */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--blush);
+  background: rgba(139,26,74,0.25);
+  border: 1px solid rgba(242,170,191,0.35);
+  padding: 0.5rem 1.4rem;
+  border-radius: 40px;
+  text-decoration: none;
+  transition: background 0.25s, color 0.25s, transform 0.2s;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  margin-top: 2rem;
+}
+
+.back-btn:hover {
+  background: rgba(139,26,74,0.5);
+  color: #fff;
+  transform: translateX(-3px);
+}
+
+/* === MOBILE RESPONSIVE === */
+@media (max-width: 600px) {
+  .page-content {
+    padding: 1.5rem 0.75rem;
+  }
+}

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Anniversary, My Love</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .tap-gif-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 2rem;
+      cursor: pointer;
+      animation: slideUp 1s ease 1s forwards;
+      opacity: 0;
+    }
+
+    .tap-gif {
+      width: clamp(130px, 30vw, 180px);
+      border-radius: 50%;
+      animation: floatBounce 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 18px rgba(212,168,83,0.45));
+      background: radial-gradient(circle, rgba(212,168,83,0.2), transparent);
+      min-height: 130px;
+    }
+
+    .tap-icon-fallback {
+      width: clamp(130px, 30vw, 180px);
+      height: clamp(130px, 30vw, 180px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(70px, 15vw, 100px);
+      animation: floatBounce 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 18px rgba(212,168,83,0.6));
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-14px); }
+    }
+
+    .tap-label {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 1.9rem);
+      color: var(--blush);
+      animation: gentlePulse 2.4s ease-in-out infinite;
+      text-shadow: 0 0 12px rgba(242,170,191,0.5);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.7; transform: scale(0.96); }
+    }
+
+    .center-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background -->
+  <div class="page-bg"></div>
+
+  <!-- Floating hearts -->
+  <div id="hearts-canvas"></div>
+
+  <!-- Main content -->
+  <main class="page-content">
+    <div class="center-stack">
+      <h1 class="heading-romantic">Happy Anniversary,<br>My Love</h1>
+      <p class="subheading-romantic">One year down. A lifetime to go.</p>
+
+      <div class="tap-gif-wrap" id="tap-zone">
+        <img
+          class="tap-gif"
+          src="assets/gifs/tap.gif"
+          alt="Tap me"
+          onerror="this.style.display='none'; document.getElementById('tap-fallback').style.display='flex';"
+        />
+        <div class="tap-icon-fallback" id="tap-fallback" style="display:none;">✨</div>
+        <span class="tap-label">tap me</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Music -->
+  <audio id="bg-music" loop src="assets/music/romantic.mp3" preload="auto"></audio>
+  <button id="music-btn" title="Toggle music">♥</button>
+
+  <script>
+    // ── MUSIC ──
+    const audio = document.getElementById('bg-music');
+    const btn   = document.getElementById('music-btn');
+    let musicStarted = false;
+
+    // FORCE reset to beginning - clear any saved time
+    localStorage.removeItem('music_time');
+    
+    // Small delay to ensure audio element is ready, then reset
+    setTimeout(() => {
+      audio.currentTime = 0;
+    }, 100);
+
+    // Try to autoplay immediately on page load
+    function tryAutoplay() {
+      audio.currentTime = 0; // Reset again before playing
+      audio.play().then(() => {
+        musicStarted = true;
+        btn.textContent = '⏸';
+        btn.classList.add('playing');
+        localStorage.setItem('music_playing', 'true');
+      }).catch((err) => {
+        console.log('Autoplay blocked, waiting for user interaction');
+        setupUserInteractionStart();
+      });
+    }
+
+    function setupUserInteractionStart() {
+      const startOnInteraction = () => {
+        if (!musicStarted) {
+          audio.currentTime = 0; // Start from beginning
+          audio.play().then(() => {
+            musicStarted = true;
+            btn.textContent = '⏸';
+            btn.classList.add('playing');
+            localStorage.setItem('music_playing', 'true');
+          }).catch(() => {});
+        }
+      };
+
+      ['click', 'touchstart', 'keydown'].forEach(event => {
+        document.addEventListener(event, startOnInteraction, { once: true });
+      });
+    }
+
+    function restoreMusic() {
+      const wasPlaying = localStorage.getItem('music_playing') === 'true';
+      
+      // ALWAYS reset to beginning regardless of saved state
+      audio.currentTime = 0;
+      
+      if (wasPlaying) {
+        tryAutoplay();
+      } else {
+        // Even if not playing before, still try to start fresh
+        tryAutoplay();
+      }
+    }
+
+    // Music toggle button
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play();
+        btn.textContent = '⏸';
+        btn.classList.add('playing');
+        localStorage.setItem('music_playing', 'true');
+        musicStarted = true;
+      } else {
+        audio.pause();
+        btn.textContent = '♥';
+        btn.classList.remove('playing');
+        localStorage.setItem('music_playing', 'false');
+      }
+    });
+
+    // Start the music flow
+    restoreMusic();
+
+    // ── PAGE TRANSITION ──
+    function navigateTo(url) {
+      // Ensure music is playing before navigation
+      if (audio.paused) {
+        audio.play().then(() => {
+          musicStarted = true;
+          btn.textContent = '⏸';
+          btn.classList.add('playing');
+          localStorage.setItem('music_playing', 'true');
+        }).catch(() => {});
+      }
+      document.body.classList.add('fade-out');
+      setTimeout(() => { window.location.href = url; }, 420);
+    }
+
+    document.getElementById('tap-zone').addEventListener('click', () => {
+      navigateTo('pages/unlock.html');
+    });
+
+    // ── FLOATING HEARTS ──
+    const canvas = document.getElementById('hearts-canvas');
+    const heartColors = ['#F2AABF','#D4A853','#ff8fab','#ffb3c6','#e8c1d0'];
+    const heartChars  = ['♥','❤','♡','💛','✦'];
+
+    function spawnHeart() {
+      const el = document.createElement('div');
+      el.className = 'heart-particle';
+      el.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      el.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        bottom: ${Math.random() * 20}vh;
+        color: ${heartColors[Math.floor(Math.random() * heartColors.length)]};
+        font-size: ${10 + Math.random() * 14}px;
+        animation-duration: ${4 + Math.random() * 5}s;
+        opacity: 0;
+      `;
+      canvas.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }
+
+    setInterval(spawnHeart, 600);
+  </script>
+</body>
+</html>

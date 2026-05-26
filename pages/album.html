@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Album — Anniversary</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .album-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6rem;
+      width: 100%;
+      max-width: 860px;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .album-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      animation: slideUp 0.9s ease forwards;
+      opacity: 0;
+    }
+
+    /* Decorative golden divider with camera */
+    .album-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      animation: slideUp 0.9s ease 0.25s forwards;
+      opacity: 0;
+    }
+
+    .album-divider::before,
+    .album-divider::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold));
+    }
+
+    .album-divider::after {
+      background: linear-gradient(to left, transparent, var(--gold));
+    }
+
+    .album-divider-icon {
+      font-size: 1.3rem;
+      filter: drop-shadow(0 2px 6px rgba(212,168,83,0.5));
+    }
+
+    /* Polaroid Grid */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1rem, 3vw, 1.8rem);
+      width: 100%;
+      padding: 0.5rem 0.5rem 1rem;
+    }
+
+    /* Individual Polaroid */
+    .polaroid {
+      background: #fffdf8;
+      padding: clamp(8px, 2vw, 14px) clamp(8px, 2vw, 14px) clamp(36px, 8vw, 52px);
+      border-radius: 3px;
+      box-shadow:
+        0 4px 18px rgba(40,4,18,0.45),
+        0 1px 4px rgba(0,0,0,0.25),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      cursor: pointer;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      position: relative;
+      animation: polaroidIn 0.7s ease forwards;
+      opacity: 0;
+    }
+
+    /* Staggered entrance */
+    .polaroid:nth-child(1) { animation-delay: 0.3s;  transform: rotate(-4deg); }
+    .polaroid:nth-child(2) { animation-delay: 0.45s; transform: rotate(3deg);  }
+    .polaroid:nth-child(3) { animation-delay: 0.6s;  transform: rotate(-2.5deg); }
+    .polaroid:nth-child(4) { animation-delay: 0.75s; transform: rotate(3.5deg); }
+    .polaroid:nth-child(5) { animation-delay: 0.9s;  transform: rotate(-3deg); }
+    .polaroid:nth-child(6) { animation-delay: 1.05s; transform: rotate(2deg);  }
+
+    @keyframes polaroidIn {
+      from { opacity: 0; transform: scale(0.85) translateY(24px); }
+      to   { opacity: 1; }
+      /* Final rotation is set inline above via nth-child */
+    }
+
+    .polaroid:nth-child(1) { --rot: -4deg; }
+    .polaroid:nth-child(2) { --rot: 3deg;  }
+    .polaroid:nth-child(3) { --rot: -2.5deg; }
+    .polaroid:nth-child(4) { --rot: 3.5deg; }
+    .polaroid:nth-child(5) { --rot: -3deg; }
+    .polaroid:nth-child(6) { --rot: 2deg;  }
+
+    .polaroid {
+      transform: rotate(var(--rot, 0deg));
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.06) translateY(-6px) !important;
+      box-shadow:
+        0 16px 48px rgba(139,26,74,0.5),
+        0 6px 20px rgba(212,168,83,0.3),
+        0 1px 4px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #e8d5c4;
+      border-radius: 1px;
+      /* Placeholder gradient shown when no photo is loaded */
+    }
+
+    /* Placeholder when image missing */
+    .polaroid-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, #e8d0be 0%, #d4b898 50%, #c4a07a 100%);
+      border-radius: 1px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid-img-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .polaroid-img-placeholder {
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Caption area at bottom of polaroid */
+    .polaroid-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: clamp(6px, 2vw, 10px) clamp(8px, 2vw, 12px);
+      font-family: var(--font-display);
+      font-size: clamp(0.75rem, 2vw, 1.05rem);
+      color: #5a2535;
+      text-align: center;
+      line-height: 1.3;
+      /* ADD CAPTIONS */
+    }
+
+    .back-wrap {
+      animation: slideUp 0.9s ease 1.2s forwards;
+      opacity: 0;
+    }
+
+    /* Lightbox overlay */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 3, 12, 0.92);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.25s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: min(90vw, 600px);
+      max-height: 90vh;
+    }
+
+    .lightbox-img-wrap {
+      background: #fffdf8;
+      padding: 14px 14px 56px;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.7);
+      border-radius: 3px;
+    }
+
+    .lightbox-img-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: #5a2535;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--rose-deep);
+      color: white;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .lightbox-close:hover {
+      transform: scale(1.12);
+      background: #b0224f;
+    }
+
+    @media (max-width: 600px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg-sub"></div>
+  <div id="hearts-canvas"></div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="" />
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+      </div>
+      <button class="lightbox-close" id="lightbox-close" title="Close">✕</button>
+    </div>
+  </div>
+
+  <main class="page-content">
+    <div class="album-content">
+
+      <div class="album-top">
+        <h1 class="heading-romantic">Our Story</h1>
+        <p class="subheading-romantic">A year of beautiful moments</p>
+      </div>
+
+      <div class="album-divider">
+        <span class="album-divider-icon">📷</span>
+      </div>
+
+      <!-- Polaroid Grid — 6 photos -->
+      <div class="polaroid-grid" id="polaroid-grid">
+
+        <!-- Photo 1 -->
+        <div class="polaroid" data-index="0">
+          <div class="polaroid-img-wrap">
+            <img
+              src="../assets/photos/polaroid1.jpg"
+              alt="Memory 1"
+              onerror="this.style.display='none'"
+            />
+            
+          </div>
+          <!-- ADD CAPTIONS -->
+          <div class="polaroid-caption">Our beginning ♥</div>
+        </div>
+
+        <!-- Photo 2 -->
+        <div class="polaroid" data-index="1">
+          <div class="polaroid-img-wrap">
+            <img
+              src="../assets/photos/polaroid2.jpg"
+              alt="Memory 2"
+              onerror="this.style.display='none'"
+            />
+            
+          </div>
+          <div class="polaroid-caption">Together always</div>
+        </div>
+
+        <!-- Photo 3 -->
+        <div class="polaroid" data-index="2">
+          <div class="polaroid-img-wrap">
+            <img
+              src="../assets/photos/polaroid3.jpg"
+              alt="Memory 3"
+              onerror="this.style.display='none'"
+            />
+            
+          </div>
+          <div class="polaroid-caption">My favourite day</div>
+        </div>
+
+        <!-- Photo 4 -->
+        <div class="polaroid" data-index="3">
+          <div class="polaroid-img-wrap">
+            <img
+              src="../assets/photos/polaroid4.jpg"
+              alt="Memory 4"
+              onerror="this.style.display='none'"
+            />
+            
+          </div>
+          <div class="polaroid-caption">Pure happiness</div>
+        </div>
+
+        <!-- Photo 5 -->
+        <div class="polaroid" data-index="4">
+          <div class="polaroid-img-wrap">
+            <img
+              src="../assets/photos/polaroid5.jpg"
+              alt="Memory 5"
+              onerror="this.style.display='none'"
+            />
+            
+          </div>
+          <div class="polaroid-caption">Us against the world</div>
+        </div>
+
+        <!-- Photo 6 -->
+        <div class="polaroid" data-index="5">
+          <div class="polaroid-img-wrap">
+            <img
+              src="../assets/photos/polaroid6.jpg"
+              alt="Memory 6"
+              onerror="this.style.display='none'"
+            />
+            
+          </div>
+          <div class="polaroid-caption">One year of love ♥</div>
+        </div>
+
+      </div>
+
+      <div class="back-wrap">
+        <a class="back-btn" id="back-btn">← home</a>
+      </div>
+
+    </div>
+  </main>
+
+  <audio id="bg-music" loop src="../assets/music/romantic.mp3"></audio>
+  <button id="music-btn" title="Toggle music">♥</button>
+
+  <script>
+    // ── NAVIGATION ──
+    document.getElementById('back-btn').addEventListener('click', () => {
+      localStorage.setItem('music_time', audio.currentTime);
+      document.body.classList.add('fade-out');
+      setTimeout(() => { window.location.href = 'home.html'; }, 420);
+    });
+
+    // ── LIGHTBOX ──
+    const lightbox       = document.getElementById('lightbox');
+    const lightboxImg    = document.getElementById('lightbox-img');
+    const lightboxCap    = document.getElementById('lightbox-caption');
+    const lightboxClose  = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.polaroid').forEach(card => {
+      card.addEventListener('click', () => {
+        const img     = card.querySelector('img');
+        const caption = card.querySelector('.polaroid-caption');
+        if (img && img.src && !img.src.endsWith('/')) {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+        } else {
+          lightboxImg.src = '';
+        }
+        lightboxCap.textContent = caption ? caption.textContent : '';
+        lightbox.classList.add('open');
+      });
+    });
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+    }
+
+    // ── MUSIC ──
+    const audio = document.getElementById('bg-music');
+    const btn   = document.getElementById('music-btn');
+
+    function restoreMusic() {
+      const savedTime  = parseFloat(localStorage.getItem('music_time') || '0');
+      const wasPlaying = localStorage.getItem('music_playing') === 'true';
+      audio.currentTime = savedTime;
+      if (wasPlaying) {
+        audio.play().then(() => { btn.textContent='⏸'; btn.classList.add('playing'); }).catch(()=>{});
+      }
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play(); btn.textContent='⏸'; btn.classList.add('playing');
+        localStorage.setItem('music_playing','true');
+      } else {
+        audio.pause(); btn.textContent='♥'; btn.classList.remove('playing');
+        localStorage.setItem('music_playing','false');
+      }
+    });
+
+    setInterval(()=>{ if(!audio.paused) localStorage.setItem('music_time', audio.currentTime); }, 1000);
+    restoreMusic();
+
+    // ── FLOATING HEARTS ──
+    const canvas = document.getElementById('hearts-canvas');
+    const heartColors=['#F2AABF','#D4A853','#ff8fab','#ffb3c6'];
+    const heartChars=['♥','❤','♡','✦'];
+    function spawnHeart(){
+      const el=document.createElement('div'); el.className='heart-particle';
+      el.textContent=heartChars[Math.floor(Math.random()*heartChars.length)];
+      el.style.cssText=`left:${Math.random()*100}vw;bottom:${Math.random()*20}vh;color:${heartColors[Math.floor(Math.random()*heartColors.length)]};font-size:${10+Math.random()*13}px;animation-duration:${4+Math.random()*5}s;opacity:0;`;
+      canvas.appendChild(el); setTimeout(()=>el.remove(),9000);
+    }
+    setInterval(spawnHeart,600);
+  </script>
+</body>
+</html>

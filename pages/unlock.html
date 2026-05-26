@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unlock — Anniversary</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .unlock-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6rem;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* Date display box */
+    .date-display {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      color: var(--gold);
+      background: rgba(30, 5, 15, 0.55);
+      border: 2px solid rgba(212, 168, 83, 0.55);
+      border-radius: 12px;
+      padding: 0.6rem 2rem;
+      min-width: 220px;
+      text-align: center;
+      letter-spacing: 0.18em;
+      backdrop-filter: blur(8px);
+      min-height: 3rem;
+      transition: border-color 0.3s;
+      animation: slideUp 0.8s ease 0.3s forwards;
+      opacity: 0;
+    }
+
+    .date-display.shake {
+      animation: shakeInput 0.5s ease forwards !important;
+      border-color: rgba(242,100,100,0.8);
+    }
+
+    @keyframes shakeInput {
+      0%,100% { transform: translateX(0); }
+      15%  { transform: translateX(-9px); }
+      30%  { transform: translateX(9px); }
+      45%  { transform: translateX(-7px); }
+      60%  { transform: translateX(7px); }
+      75%  { transform: translateX(-4px); }
+      90%  { transform: translateX(4px); }
+    }
+
+    .error-msg {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--blush);
+      min-height: 1.4rem;
+      text-align: center;
+      animation: slideUp 0.3s ease forwards;
+      opacity: 0;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+      animation: none;
+    }
+
+    /* ── KEYPAD BOX ── */
+    .keypad-box {
+      background: rgba(30, 5, 15, 0.65);
+      border: 2px solid rgba(212, 168, 83, 0.45);
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 40px rgba(139, 26, 74, 0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      animation: slideUp 0.8s ease 0.6s forwards;
+      opacity: 0;
+    }
+
+    /* Grid for buttons */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      padding: 8px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    /* Heart-shaped button using SVG clipPath */
+    .key-btn {
+      position: relative;
+      width: 70px;
+      height: 68px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    }
+
+    .key-btn svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .key-btn .heart-shape {
+      fill: url(#heartGrad);
+      stroke: rgba(212, 168, 83, 0.5);
+      stroke-width: 2;
+      transition: all 0.3s ease;
+    }
+
+    .key-btn .heart-text {
+      fill: #fff;
+      font-family: var(--font-body);
+      font-size: 22px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .key-btn:hover {
+      transform: scale(1.1);
+      filter: drop-shadow(0 6px 20px rgba(212,168,83,0.6));
+    }
+
+    .key-btn:hover .heart-shape {
+      fill: url(#heartHoverGrad);
+      stroke: rgba(212, 168, 83, 0.8);
+      stroke-width: 2.5;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+    }
+
+    .key-btn.key-enter .heart-shape {
+      fill: url(#enterGrad);
+      stroke: rgba(212, 168, 83, 0.8);
+    }
+
+    .key-btn.key-enter:hover .heart-shape {
+      fill: url(#enterHoverGrad);
+      stroke: rgba(212, 168, 83, 1);
+    }
+
+    .key-btn.key-back .heart-text {
+      font-size: 20px;
+    }
+
+    .dot-hint {
+      display: flex;
+      gap: 8px;
+      margin-top: -0.5rem;
+      animation: slideUp 0.8s ease 0.45s forwards;
+      opacity: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: transparent;
+      transition: background 0.2s;
+    }
+
+    .dot.filled {
+      background: var(--gold);
+      box-shadow: 0 0 6px rgba(212,168,83,0.6);
+    }
+
+    .subheading-romantic {
+      animation: slideUp 0.8s ease 0.15s forwards;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg-sub"></div>
+  <div id="hearts-canvas"></div>
+
+  <!-- SVG Definitions for heart gradients -->
+  <svg width="0" height="0" style="position: absolute;">
+    <defs>
+      <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#8B1A4A;stop-opacity:0.9" />
+        <stop offset="100%" style="stop-color:#641032;stop-opacity:0.95" />
+      </linearGradient>
+      <linearGradient id="heartHoverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#D4A853;stop-opacity:0.85" />
+        <stop offset="100%" style="stop-color:#B4781E;stop-opacity:0.95" />
+      </linearGradient>
+      <linearGradient id="enterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#D4A853;stop-opacity:0.9" />
+        <stop offset="100%" style="stop-color:#A06E14;stop-opacity:0.95" />
+      </linearGradient>
+      <linearGradient id="enterHoverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#E5BE6A;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#B8872A;stop-opacity:1" />
+      </linearGradient>
+      
+      <!-- Heart path definition -->
+      <path id="heartPath" d="M35,60 C35,60 8,38 8,22 C8,11 17,4 25,4 C30,4 33,7 35,10 C37,7 40,4 45,4 C53,4 62,11 62,22 C62,38 35,60 35,60Z" />
+    </defs>
+  </svg>
+
+  <main class="page-content">
+    <div class="unlock-container">
+      <h1 class="heading-romantic">Happy Anniversary,<br>My Love</h1>
+      <p class="subheading-romantic">Enter our anniversary date(Nepali month/day/year(current))</p>
+
+      <div class="date-display" id="date-display">_ _ / _ _ / _ _ _ _</div>
+
+      <div class="dot-hint" id="dot-hint">
+        <div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+
+      <!-- Keypad Box -->
+      <div class="keypad-box">
+        <div class="keypad-grid" id="keypad">
+          <!-- Row 1 -->
+          <button class="key-btn" data-val="1">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">1</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="2">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">2</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="3">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">3</text>
+            </svg>
+          </button>
+          
+          <!-- Row 2 -->
+          <button class="key-btn" data-val="4">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">4</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="5">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">5</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="6">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">6</text>
+            </svg>
+          </button>
+          
+          <!-- Row 3 -->
+          <button class="key-btn" data-val="7">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">7</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="8">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">8</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="9">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">9</text>
+            </svg>
+          </button>
+          
+          <!-- Row 4 -->
+          <button class="key-btn key-back" data-val="back">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">←</text>
+            </svg>
+          </button>
+          <button class="key-btn" data-val="0">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text">0</text>
+            </svg>
+          </button>
+          <button class="key-btn key-enter" id="enter-btn" data-val="enter">
+            <svg viewBox="0 0 70 68">
+              <use href="#heartPath" class="heart-shape"/>
+              <text x="35" y="34" class="heart-text" style="font-size:24px;">♥</text>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <audio id="bg-music" loop src="../assets/music/romantic.mp3"></audio>
+  <button id="music-btn" title="Toggle music">♥</button>
+
+  <script>
+    // ── SET YOUR DATE HERE (format: DDMMYYYY) ──
+    const CORRECT_DATE = '02132083'; // e.g. 01062024 = June 1, 2024
+
+    let entered = '';
+    const display  = document.getElementById('date-display');
+    const errorMsg = document.getElementById('error-msg');
+    const dots     = document.querySelectorAll('.dot');
+
+    function updateDisplay() {
+      const d = entered.padEnd(8, '_');
+      display.textContent =
+        `${d[0]}${d[1]} / ${d[2]}${d[3]} / ${d[4]}${d[5]}${d[6]}${d[7]}`;
+      dots.forEach((dot, i) => dot.classList.toggle('filled', i < entered.length));
+    }
+
+    function handleKey(val) {
+      if (val === 'back') {
+        entered = entered.slice(0, -1);
+        errorMsg.textContent = '';
+        errorMsg.classList.remove('show');
+      } else if (val === 'enter') {
+        handleEnter();
+        return;
+      } else if (entered.length < 8) {
+        entered += val;
+      }
+      updateDisplay();
+    }
+
+    function handleEnter() {
+      if (entered === CORRECT_DATE) {
+        localStorage.setItem('music_time', audio.currentTime);
+        document.body.classList.add('fade-out');
+        setTimeout(() => { window.location.href = 'home.html'; }, 420);
+      } else {
+        display.classList.remove('shake');
+        void display.offsetWidth;
+        display.classList.add('shake');
+        errorMsg.textContent = 'Try again, my love 💛';
+        errorMsg.classList.add('show');
+        entered = '';
+        setTimeout(() => {
+          display.classList.remove('shake');
+          updateDisplay();
+        }, 600);
+      }
+    }
+
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn) return;
+      const val = btn.dataset.val;
+      if (val) handleKey(val);
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') handleKey(e.key);
+      else if (e.key === 'Backspace') handleKey('back');
+      else if (e.key === 'Enter') handleEnter();
+    });
+
+    updateDisplay();
+
+    // ── MUSIC ──
+    const audio = document.getElementById('bg-music');
+    const btn   = document.getElementById('music-btn');
+
+    function restoreMusic() {
+      const savedTime  = parseFloat(localStorage.getItem('music_time') || '0');
+      const wasPlaying = localStorage.getItem('music_playing') === 'true';
+      audio.currentTime = savedTime;
+      if (wasPlaying) {
+        audio.play().then(() => {
+          btn.textContent = '⏸';
+          btn.classList.add('playing');
+        }).catch(() => {});
+      }
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play();
+        btn.textContent = '⏸';
+        btn.classList.add('playing');
+        localStorage.setItem('music_playing', 'true');
+      } else {
+        audio.pause();
+        btn.textContent = '♥';
+        btn.classList.remove('playing');
+        localStorage.setItem('music_playing', 'false');
+      }
+    });
+
+    setInterval(() => {
+      if (!audio.paused) localStorage.setItem('music_time', audio.currentTime);
+    }, 1000);
+
+    restoreMusic();
+
+    // ── FLOATING HEARTS ──
+    const canvas = document.getElementById('hearts-canvas');
+    const heartColors = ['#F2AABF','#D4A853','#ff8fab','#ffb3c6'];
+    const heartChars  = ['♥','❤','♡','✦'];
+    function spawnHeart() {
+      const el = document.createElement('div');
+      el.className = 'heart-particle';
+      el.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      el.style.cssText = `left:${Math.random()*100}vw;bottom:${Math.random()*20}vh;color:${heartColors[Math.floor(Math.random()*heartColors.length)]};font-size:${10+Math.random()*13}px;animation-duration:${4+Math.random()*5}s;opacity:0;`;
+      canvas.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }
+    setInterval(spawnHeart, 700);
+  </script>
+</body>
+</html>
